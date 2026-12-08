@@ -1,6 +1,9 @@
 import { config } from './config'
 import type { Faq, Service, ServiceArea, SiteConfig } from './config-schema'
+import { IN_LANGUAGE, servicePath, type Locale } from './i18n/locale'
+import { localizedConfig } from './i18n/localized'
 import { getImage, hasImage } from './images'
+import theme from '../theme'
 
 /**
  * JSON-LD builders. Pure functions of config; no side effects, no authoring.
@@ -21,6 +24,11 @@ function whenNonEmpty<T>(value: readonly T[], build: (v: readonly T[]) => Json):
 }
 
 const site = () => config.domain
+
+/** A schema logo is only ever the real logo file. With none, the property is left out (a job photo is not a logo). */
+function logoProp(): Json {
+  return theme.logo ? { logo: new URL(theme.logo.src, config.domain).toString() } : {}
+}
 export const BUSINESS_ID = () => `${site()}/#business`
 export const ORGANIZATION_ID = () => `${site()}/#organization`
 export const WEBSITE_ID = () => `${site()}/#website`
@@ -68,8 +76,8 @@ function aggregateRating(c: SiteConfig): Json {
  * The business itself, typed as config.schemaType. Pass `areas` to scope
  * areaServed to one service area (used on area pages).
  */
-export function localBusiness(areas: readonly ServiceArea[] = config.serviceAreas): Json {
-  const c = config
+export function localBusiness(areas: readonly ServiceArea[] = config.serviceAreas, locale: Locale = 'en'): Json {
+  const c = localizedConfig(locale)
   const image = heroImageUrl(c)
   return {
     '@context': 'https://schema.org',
@@ -79,9 +87,11 @@ export function localBusiness(areas: readonly ServiceArea[] = config.serviceArea
     legalName: c.legalName,
     description: c.tagline,
     url: site(),
+    inLanguage: IN_LANGUAGE[locale],
     telephone: c.phone,
     ...when(c.email, (email) => ({ email })),
-    ...when(image, (img) => ({ image: img, logo: img })),
+    ...when(image, (img) => ({ image: img })),
+    ...logoProp(),
     ...when(c.address, (a) => ({
       address: {
         '@type': 'PostalAddress',
@@ -112,7 +122,7 @@ export function localBusiness(areas: readonly ServiceArea[] = config.serviceArea
       name: `${c.displayName} services`,
       itemListElement: c.services.map((s) => ({
         '@type': 'Offer',
-        itemOffered: { '@type': 'Service', name: s.name, url: absolute(`/services/${s.slug}`) },
+        itemOffered: { '@type': 'Service', name: s.name, url: absolute(servicePath(locale, s.slug)) },
       })),
     },
   }
@@ -120,7 +130,6 @@ export function localBusiness(areas: readonly ServiceArea[] = config.serviceArea
 
 export function organization(): Json {
   const c = config
-  const image = heroImageUrl(c)
   return {
     '@context': 'https://schema.org',
     '@type': 'Organization',
@@ -130,12 +139,12 @@ export function organization(): Json {
     url: site(),
     telephone: c.phone,
     ...when(c.email, (email) => ({ email })),
-    ...when(image, (img) => ({ logo: img })),
+    ...logoProp(),
     ...whenNonEmpty(sameAs(c), (urls) => ({ sameAs: urls })),
   }
 }
 
-export function website(): Json {
+export function website(locale: Locale = 'en'): Json {
   return {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
@@ -143,21 +152,22 @@ export function website(): Json {
     name: config.displayName,
     url: site(),
     publisher: { '@id': ORGANIZATION_ID() },
-    inLanguage: 'en-US',
+    inLanguage: IN_LANGUAGE[locale],
   }
 }
 
-export function service(s: Service): Json {
+export function service(s: Service, locale: Locale = 'en'): Json {
   const c = config
-  const img = s.image && hasImage(s.image) ? absolute(getImage(s.image).src) : null
+  const img = s.image && hasImage(s.image) ? absolute(getImage(s.image, locale).src) : null
   return {
     '@context': 'https://schema.org',
     '@type': 'Service',
-    '@id': `${absolute(`/services/${s.slug}`)}#service`,
+    '@id': `${absolute(servicePath(locale, s.slug))}#service`,
+    inLanguage: IN_LANGUAGE[locale],
     name: s.name,
     serviceType: s.name,
     description: s.shortDescription,
-    url: absolute(`/services/${s.slug}`),
+    url: absolute(servicePath(locale, s.slug)),
     provider: { '@id': BUSINESS_ID() },
     areaServed: areaServed(c.serviceAreas),
     ...when(img, (image) => ({ image })),
@@ -173,11 +183,12 @@ export function service(s: Service): Json {
 }
 
 /** Returns null for an empty list so a page never emits an empty FAQPage. */
-export function faqPage(faqs: readonly Faq[]): Json | null {
+export function faqPage(faqs: readonly Faq[], locale: Locale = 'en'): Json | null {
   if (faqs.length === 0) return null
   return {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
+    inLanguage: IN_LANGUAGE[locale],
     mainEntity: faqs.map((f) => ({
       '@type': 'Question',
       name: f.q,

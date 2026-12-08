@@ -1,3 +1,4 @@
+import type { Locale } from '@/lib/i18n/locale'
 import { getImage } from '@/lib/images'
 
 interface ImgProps {
@@ -8,14 +9,16 @@ interface ImgProps {
   sizes?: string
   /** Above-the-fold image: eager, high fetch priority. */
   priority?: boolean
+  /** Language of the alt text. */
+  locale?: Locale
 }
 
 /**
  * Renders a processed image with its srcset and the alt text from the manifest.
  * getImage throws at build for an unknown file or a missing alt.
  */
-export default function Img({ name, className = '', sizes = '(min-width: 1024px) 50vw, 100vw', priority = false }: ImgProps) {
-  const img = getImage(name)
+export default function Img({ name, className = '', sizes = '(min-width: 1024px) 50vw, 100vw', priority = false, locale = 'en' }: ImgProps) {
+  const img = getImage(name, locale)
   return (
     <img
       src={img.src}

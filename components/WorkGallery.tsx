@@ -1,5 +1,8 @@
 import { config } from '@/lib/config'
-import Img from './Img'
+import type { Locale } from '@/lib/i18n/locale'
+import { ui } from '@/lib/i18n/strings'
+import { getImage } from '@/lib/images'
+import GalleryGrid, { type GalleryItem } from './GalleryGrid'
 import Section, { type SectionTone } from './Section'
 
 /**
@@ -11,38 +14,39 @@ import Section, { type SectionTone } from './Section'
  * read as "work this company did".
  *
  * The frames are a fixed 4:3 so a mixed set of phone photographs, some tall and
- * some wide, lines up instead of stepping up and down the grid.
+ * some wide, lines up instead of stepping up and down the grid. Each photo opens
+ * larger in a lightbox (see GalleryGrid).
  */
 export default function WorkGallery({
   tone = 'base',
-  heading = 'Recent work',
+  heading,
   intro,
+  locale = 'en',
 }: {
   tone?: SectionTone
   heading?: string
   intro?: string
+  locale?: Locale
 } = {}) {
-  const images = config.images.gallery
-  if (images.length === 0) return null
+  const t = ui(locale)
+  const names = config.images.gallery
+  if (names.length === 0) return null
+  const items: GalleryItem[] = names.map((name) => {
+    const img = getImage(name, locale)
+    return { name, src: img.src, srcSet: img.srcSet, width: img.width, height: img.height, alt: img.alt }
+  })
   return (
     <Section tone={tone} labelledBy="work-heading">
-      <div className="max-w-measure">
+      <div data-reveal className="max-w-measure">
         <h2 id="work-heading" className="font-heading text-section font-bold text-ink">
-          {heading}
+          {heading ?? t.recentWork}
         </h2>
         {intro && <p className="mt-3 text-step-1 text-ink-soft">{intro}</p>}
       </div>
-      <ul className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {images.map((name) => (
-          <li key={name} className="overflow-hidden rounded-card border border-line bg-surface">
-            <Img
-              name={name}
-              sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-              className="aspect-[4/3] h-auto w-full object-cover"
-            />
-          </li>
-        ))}
-      </ul>
+      <GalleryGrid
+        items={items}
+        labels={{ open: t.openPhoto, close: t.closePhoto, next: t.nextPhoto, prev: t.prevPhoto }}
+      />
     </Section>
   )
 }

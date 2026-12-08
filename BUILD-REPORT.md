@@ -1,3 +1,34 @@
+# BUILD-REPORT: revamp 2026-12-07 (popcorn ceiling service, Spanish site, logo slots, motion)
+
+Branch `revamp/2026-12-07`. Preview only, not merged. Competitor notes: `.research/COMPETITORS.md`.
+
+## What was built
+1. **Popcorn ceiling removal**: own page `/services/popcorn-ceiling-removal`, services list, home grid card, nav and footer, sitemap, JSON-LD, FAQ entries, `llms.txt`. Copy has no prices, licences, years in business or review counts. **There are no client photos of popcorn ceiling work yet**, so the page and home card are text only (no stock or truck photo stand-in).
+2. **Spanish site**: real `/es/...` routes for every page (services, areas, FAQ, quote, contact, privacy), Spanish slugs, header and mobile-menu Español/English switch that lands on the matching page, hreflang (en, es, x-default), `lang="es"`, both languages in the sitemap, Spanish `llms.txt`, Spanish meta titles and descriptions. `ContactFormEs` posts to the same endpoint with the same fields, honeypot and DOM contract (tracking conversion still fires); the first line of `message` is `Language: Spanish`.
+3. **Logo**: **Logo file not found, slots are wired.** Every slot (header, hero, footer, dividers, CTA band, mobile call bar, favicon/app icons, OG image, schema logo) reads `theme.logo`; the wordmark shows until it is set. Set `theme.logo`, run `npm run brand`. Tested with a temporary placeholder file (14 slots on home, icons and og:image in head), then reverted.
+4. **Motion**: scroll-reveal, hero entrance, count-up trust strip, hover/press states, native-dialog gallery lightbox (arrows, Escape), drawn process rail, smooth mobile menu. Transform/opacity only, `prefers-reduced-motion` respected.
+
+## Checks
+- `npm run verify`: 19/19 on 48 pages (run before the last small CSS/nav-label tweaks; build and typecheck re-run after).
+- Typecheck clean. **No lint script exists in this repo**, so lint was not run.
+- Headless browser, 390x844 and 1440x900, EN and ES: no horizontal scroll, correct `lang`, no page errors; language switch matches on 10 route pairs both ways; dropdowns and mobile menu close on route change, link click, outside click and Escape; reduced motion verified.
+- Form: all alignandacquire.com traffic was blocked/intercepted before the first submit; nothing real was sent. Spanish validation messages and success state checked; payload keys unchanged.
+
+## Photos
+Sent 14 client photos (+2 stock already in repo), placed 14 (+2 stock), rejected 0. PHOTOS.md says 13 were sent; the repo holds 14 client files, so that count needs reconciling.
+
+## Known gaps
+- **Cookie banner is English only.** It is injected by the remote tracking script, not this repo.
+- The sealed English `ContactForm` has a template leftover ZIP placeholder `92801`; it cannot be edited here. The Spanish form uses 76234.
+- Spanish privacy page is a translation, not lawyer-reviewed; it says the English version governs.
+
+## Copy I was unsure about
+- Spanish wording, especially "techo de palomitas" (popcorn ceiling); needs a native Texas speaker.
+- "Garantia de por vida" mirrors the existing English "Lifetime warranty on spray foam"; confirm it is true.
+- Popcorn page: asbestos note and "free inspection and estimate" claims need the owner's confirmation.
+
+---
+
 # BUILD-REPORT: site_update (tracking install), cowboysprayfoam-1792516209271
 
 **Status: NO CHANGE MADE, needs a template decision. The gate is green, 19/19. The Google tag is already live with exactly the values requested.**

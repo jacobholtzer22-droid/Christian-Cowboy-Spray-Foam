@@ -1,14 +1,17 @@
 import { config } from '@/lib/config'
+import { type Locale } from '@/lib/i18n/locale'
+import { ui } from '@/lib/i18n/strings'
 
 /**
  * Trust line built only from facts that exist. Renders nothing at all when
  * every credential is null, so there is never an empty slot asking to be filled.
  */
-export default function Credentials({ className = '' }: { className?: string }) {
+export default function Credentials({ className = '', locale = 'en' }: { className?: string; locale?: Locale }) {
+  const t = ui(locale)
   const items: string[] = []
-  if (config.yearsInBusiness !== null) items.push(`${config.yearsInBusiness} years in business`)
-  if (config.insured === true) items.push('Fully insured')
-  if (config.licenseNumber) items.push(`License ${config.licenseNumber}`)
+  if (config.yearsInBusiness !== null) items.push(t.yearsInBusiness(config.yearsInBusiness))
+  if (config.insured === true) items.push(t.fullyInsured)
+  if (config.licenseNumber) items.push(t.license(config.licenseNumber))
   if (items.length === 0) return null
   return (
     <ul className={`flex flex-wrap gap-x-6 gap-y-2 text-step--1 font-medium text-ink ${className}`}>

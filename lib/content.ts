@@ -2,11 +2,17 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { compileMDX } from 'next-mdx-remote/rsc'
 import type { ReactElement } from 'react'
-import { mdxComponents } from '@/components/mdx-components'
+import { mdxComponentsFor } from '@/components/mdx-components'
 import { config } from './config'
 import type { Service, ServiceArea } from './config-schema'
+import type { Locale } from './i18n/locale'
 
 export const CONTENT_DIR = path.join(process.cwd(), 'content')
+
+/** English files sit in content/, Spanish ones mirror them under content/es/. */
+function rel(relPath: string, locale: Locale): string {
+  return locale === 'es' ? path.join('es', relPath) : relPath
+}
 
 export interface Frontmatter {
   /** Meta description override, 140 to 160 characters. */
@@ -20,12 +26,12 @@ export interface LoadedContent {
   frontmatter: Frontmatter
 }
 
-export function contentExists(relPath: string): boolean {
-  return fs.existsSync(path.join(CONTENT_DIR, relPath))
+export function contentExists(relPath: string, locale: Locale = 'en'): boolean {
+  return fs.existsSync(path.join(CONTENT_DIR, rel(relPath, locale)))
 }
 
-export function readFrontmatter(relPath: string): Frontmatter {
-  const file = path.join(CONTENT_DIR, relPath)
+export function readFrontmatter(relPath: string, locale: Locale = 'en'): Frontmatter {
+  const file = path.join(CONTENT_DIR, rel(relPath, locale))
   if (!fs.existsSync(file)) return {}
   const raw = fs.readFileSync(file, 'utf8')
   const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/)
@@ -49,15 +55,16 @@ export function readFrontmatter(relPath: string): Frontmatter {
 export async function loadContent(
   relPath: string,
   scope: { service?: Service; area?: ServiceArea } = {},
+  locale: Locale = 'en',
 ): Promise<LoadedContent> {
-  const file = path.join(CONTENT_DIR, relPath)
+  const file = path.join(CONTENT_DIR, rel(relPath, locale))
   if (!fs.existsSync(file)) {
-    throw new Error(`Missing content file: content/${relPath}. Every route in config needs a matching MDX file.`)
+    throw new Error(`Missing content file: content/${rel(relPath, locale)}. Every route in config needs a matching MDX file.`)
   }
   const source = fs.readFileSync(file, 'utf8')
   const { content, frontmatter } = await compileMDX<Frontmatter>({
     source,
-    components: mdxComponents,
+    components: mdxComponentsFor(locale),
     options: {
       parseFrontmatter: true,
       scope: { config, ...scope },

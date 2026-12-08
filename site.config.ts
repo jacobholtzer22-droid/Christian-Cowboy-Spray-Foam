@@ -13,7 +13,7 @@ const config: SiteConfigInput = {
 
   legalName: 'Cowboy Spray Foam LLC',
   displayName: 'Cowboy Spray Foam',
-  tagline: 'Spray foam, blown-in, and batt insulation for homes and commercial properties.',
+  tagline: 'Spray foam, blown-in, and batt insulation, plus popcorn ceiling removal, for homes and commercial properties.',
 
   schemaType: 'HomeAndConstructionBusiness',
 
@@ -197,6 +197,38 @@ const config: SiteConfigInput = {
         },
       ],
     },
+    {
+      slug: 'popcorn-ceiling-removal',
+      name: 'Popcorn Ceiling Removal',
+      shortDescription:
+        'Taking the bumpy popcorn texture off a ceiling so it can be left smooth or finished the way you want. Quoted after a free inspection.',
+      priceFrom: null,
+      priceNote: 'quoted after a free inspection',
+      // No client photo of popcorn ceiling work exists yet. Never a stock or borrowed frame.
+      image: null,
+      faqs: [
+        {
+          q: 'Do you remove popcorn ceilings?',
+          a: 'Yes. Popcorn ceiling removal is one of our services. Call or send the form with a few details about the rooms and we will set a time to come look at them.',
+        },
+        {
+          q: 'How much does popcorn ceiling removal cost?',
+          a: 'It depends on how much ceiling there is, how tall the ceilings are, whether the texture has been painted over, and what you want the ceiling to look like afterward. That is why we price it after seeing it, and the inspection and the estimate are free.',
+        },
+        {
+          q: 'Should the texture be tested before it comes off?',
+          a: 'If your home is older, it is worth asking. Popcorn texture put up decades ago can contain asbestos, and a lab test on a small sample tells you before anything is scraped or sanded. Mention the age of the house when you call.',
+        },
+        {
+          q: 'What will the ceiling look like afterward?',
+          a: 'That depends on what you want and what the estimate includes, so ask what is covered before you agree to anything. A smooth ceiling, a lighter texture and paint are the usual choices, and each one changes the job.',
+        },
+        {
+          q: 'How long does popcorn ceiling removal take?',
+          a: 'It depends on how many rooms there are, how tall the ceilings are and what finish you want afterward. You get a timeline with your estimate, once we have seen the job.',
+        },
+      ],
+    },
   ],
 
   hours: [
@@ -227,7 +259,11 @@ const config: SiteConfigInput = {
   faqs: [
     {
       q: 'What kinds of insulation do you install?',
-      a: 'Open cell spray foam, closed cell spray foam, blown-in insulation, batt insulation, and insulation removal, for homes and commercial properties.',
+      a: 'Open cell spray foam, closed cell spray foam, blown-in insulation, batt insulation, and insulation removal, for homes and commercial properties. We also remove popcorn ceilings.',
+    },
+    {
+      q: 'Do you do anything besides insulation?',
+      a: 'Yes. Popcorn ceiling removal is one of our services too. Send the form or call with a few details about the rooms and we will set a time to look at them. The inspection and the estimate are free.',
     },
     {
       q: 'Is the estimate really free?',

@@ -8,8 +8,8 @@
  * carried over unchanged from the build this design was ported from; only the
  * palette is this client's.
  *
- * Palette: warm and heavy. Deep espresso brown, one burnt rust accent, warm
- * off-white ground. Solid colors only, no gradients.
+ * Palette: the truck wrap's royal blue for headings and links, its burnt orange for
+ * buttons, on a warm off-white ground. Solid colors only, no gradients.
  *
  * Token notes:
  * - components/ContactForm.tsx is sealed: it uses text-primary-dark for its
@@ -97,60 +97,68 @@ export interface Theme {
 }
 
 const theme: Theme = {
+  // Taken from the client's own truck wrap: a royal blue hat mark and a burnt
+  // orange wordmark. Blue carries headings and links, orange carries buttons.
   palette: {
-    primary: '#2A1F17',
-    primaryDark: '#1A130E',
-    primarySoft: '#F3ECE3',
-    accent: '#B3561A',
-    accentDark: '#8C4213',
-    accentInk: '#B3561A',
-    bg: '#FAF7F2',
-    bgAlt: '#F3EDE4',
+    primary: '#1B4A8A',
+    primaryDark: '#0F2747',
+    primarySoft: '#E4ECF7',
+    accent: '#C2551A',
+    accentDark: '#9A4112',
+    accentInk: '#B34A12',
+    bg: '#FBF8F3',
+    bgAlt: '#F1ECE3',
     surface: '#FFFFFF',
-    surfaceRaised: '#F0E8DD',
-    ink: '#1E1A17',
-    inkSoft: '#4A423B',
-    muted: '#6B6259',
-    line: '#E6DED3',
-    onPrimary: '#F7F3EE',
+    surfaceRaised: '#EAF0F8',
+    ink: '#0F1F36',
+    inkSoft: '#3D4B5E',
+    muted: '#5E6B7C',
+    line: '#DDD8CE',
+    onPrimary: '#F7F9FC',
     onAccent: '#FFFFFF',
-    warm: '#7A4A1C',
+    warm: '#8A4A1E',
   },
   dark: {
-    primary: '#E08A47',
-    primaryDark: '#F7F3EE',
-    primarySoft: '#3A2B20',
-    accent: '#B3561A',
-    accentDark: '#8C4213',
-    accentInk: '#E08A47',
-    bg: '#1A130E',
-    bgAlt: '#221910',
-    surface: '#2A1F17',
-    surfaceRaised: '#3A2B20',
-    ink: '#F7F3EE',
-    inkSoft: '#DCD2C6',
-    muted: '#A79A8C',
-    line: 'rgba(247, 243, 238, 0.14)',
-    onPrimary: '#1A130E',
+    primary: '#7FB0EE',
+    primaryDark: '#F7F9FC',
+    primarySoft: '#1D3557',
+    accent: '#C2551A',
+    accentDark: '#9A4112',
+    accentInk: '#F2995B',
+    bg: '#0C1B33',
+    bgAlt: '#10223F',
+    surface: '#14294A',
+    surfaceRaised: '#1D3557',
+    ink: '#F7F9FC',
+    inkSoft: '#D3DCE8',
+    muted: '#9DB0C8',
+    line: 'rgba(247, 249, 252, 0.16)',
+    onPrimary: '#0C1B33',
     onAccent: '#FFFFFF',
-    warm: '#E8B98A',
+    warm: '#F0B98A',
   },
-  spectrum: 'linear-gradient(90deg, #B3561A 0%, #B3561A 100%)',
-  // The lighter rust, not the light-mode accent: this one paints highlighted
-  // words and section rules inside dark bands, where #B3561A is too dark to read.
-  darkSpectrum: 'linear-gradient(90deg, #E08A47 0%, #E08A47 100%)',
-  pageGlow: 'radial-gradient(ellipse at top, rgba(179, 86, 26, 0.07), transparent 60%)',
-  darkPageGlow: 'radial-gradient(ellipse at top, rgba(179, 86, 26, 0.12), transparent 60%)',
+  spectrum: 'linear-gradient(90deg, #C2551A 0%, #C2551A 100%)',
+  // The lighter orange, not the light-mode accent: this one paints highlighted
+  // words and section rules inside dark bands, where #C2551A is too dark to read.
+  darkSpectrum: 'linear-gradient(90deg, #F2995B 0%, #F2995B 100%)',
+  pageGlow: 'radial-gradient(ellipse at top, rgba(27, 74, 138, 0.09), transparent 60%)',
+  darkPageGlow: 'radial-gradient(ellipse at top, rgba(127, 176, 238, 0.12), transparent 60%)',
   stageScrim:
-    'linear-gradient(90deg, rgba(26, 19, 14, 0.9) 0%, rgba(26, 19, 14, 0.5) 34%, rgba(26, 19, 14, 0) 62%), linear-gradient(0deg, rgba(26, 19, 14, 0.75) 0%, rgba(26, 19, 14, 0) 42%)',
+    'linear-gradient(90deg, rgba(12, 27, 51, 0.9) 0%, rgba(12, 27, 51, 0.5) 34%, rgba(12, 27, 51, 0) 62%), linear-gradient(0deg, rgba(12, 27, 51, 0.75) 0%, rgba(12, 27, 51, 0) 42%)',
   heroVariant: 'full-bleed',
-  radius: 0.75,
-  radiusCard: 1,
-  radiusPanel: 1.5,
-  shadow: '0 10px 30px -12px rgb(30 26 23 / 0.18)',
+  radius: 0.5,
+  radiusCard: 0.875,
+  radiusPanel: 1.25,
+  shadow: '0 12px 32px -14px rgb(15 39 71 / 0.22)',
   darkShadow: '0 10px 30px -10px rgb(0 0 0 / 0.5)',
-  shadowGlow: '0 10px 24px -12px rgb(30 26 23 / 0.28)',
+  shadowGlow: '0 10px 24px -12px rgb(15 39 71 / 0.35)',
   darkShadowGlow: '0 10px 30px -12px rgb(0 0 0 / 0.55)',
+  /**
+   * The client logo. null = no logo file exists in the repo, so every slot
+   * (header, hero, footer, favicon, OG image, divider, CTA band, mobile bar)
+   * falls back to the wordmark. Set { src, alt } here and run
+   * `npm run brand-assets`; nothing else needs to change. Do not draw one.
+   */
   logo: null,
 }
 

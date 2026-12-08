@@ -1,11 +1,16 @@
 import Link from 'next/link'
 import { config } from '@/lib/config'
-import { NAV, QUOTE_CTA } from '@/lib/navigation'
-import theme from '@/theme'
-import { btnPrimary, focusable } from '@/lib/ui'
-import { PhoneIcon } from './icons'
+import { areaPath, pagePath, servicePath, type Locale } from '@/lib/i18n/locale'
+import { localizedConfig } from '@/lib/i18n/localized'
+import { ui } from '@/lib/i18n/strings'
+import { navItems, quoteCta } from '@/lib/navigation'
+import { btnPrimary } from '@/lib/ui'
+import BrandMark from './BrandMark'
+import LangSwitch from './LangSwitch'
 import MobileMenu from './MobileMenu'
-import NavLink from './NavLink'
+import Nav from './Nav'
+import type { NavEntry } from './nav-types'
+import { PhoneIcon } from './icons'
 import Phone from './Phone'
 
 /**
@@ -14,40 +19,48 @@ import Phone from './Phone'
  * background stays fully opaque: a transparent bar would put dark nav text over
  * a photograph as soon as it crossed one.
  *
- * The brand mark is theme.logo when one is set and the wordmark from
- * config.displayName otherwise. No business name is typed into this file.
+ * The brand is theme.logo when one is set and the wordmark otherwise (see
+ * BrandMark). Nothing about the business is typed into this file.
  */
-export default function Header() {
-  const logo = theme.logo
+export default function Header({ locale }: { locale: Locale }) {
+  const t = ui(locale)
+  const c = localizedConfig(locale)
+  const quote = quoteCta(locale)
+  const entries: NavEntry[] = navItems(locale).map((item) => {
+    if (item.href === pagePath(locale, 'services')) {
+      return {
+        ...item,
+        children: c.services.map((s) => ({ href: servicePath(locale, s.slug), label: s.name })),
+        allLabel: t.seeAll,
+      }
+    }
+    if (item.href === pagePath(locale, 'serviceAreas')) {
+      return {
+        ...item,
+        children: config.serviceAreas.map((a) => ({ href: areaPath(locale, a.slug), label: a.name })),
+        allLabel: t.seeAll,
+      }
+    }
+    return item
+  })
+
   return (
-    <header className="sticky top-0 z-40 bg-bg">
-      <div className="relative mx-auto flex max-w-page items-center justify-between gap-4 px-4 py-4 lg:px-8">
-        {/* The brand is a home link too. min-h-[44px] so it is a comfortable tap target on a phone. */}
-        <Link
-          href="/"
-          className={`inline-flex min-h-[44px] items-center font-body text-step-0 font-bold uppercase tracking-[0.16em] text-ink sm:text-step-1 sm:tracking-[0.25em] ${focusable}`}
-        >
-          {logo ? <img src={logo.src} alt={logo.alt} className="h-10 w-auto" /> : config.displayName}
-        </Link>
-        <nav aria-label="Main" className="hidden items-center gap-6 xl:flex">
-          {NAV.map((item) => (
-            <NavLink key={item.href} href={item.href} className="text-step--1 font-medium">
-              {item.label}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="hidden items-center gap-5 xl:flex">
+    <header className="sticky top-0 z-40 border-b border-line bg-bg">
+      <div className="relative mx-auto flex max-w-page items-center justify-between gap-4 px-4 py-3 lg:px-8">
+        <BrandMark locale={locale} size="header" />
+        <Nav items={entries} label={locale === 'es' ? 'Principal' : 'Main'} />
+        <div className="hidden items-center gap-4 xl:flex">
+          <LangSwitch locale={locale} />
           <span className="flex items-center gap-2 text-step--1">
             <PhoneIcon className="h-4 w-4 text-accent-ink" />
             <Phone className="text-ink" />
           </span>
-          <Link href={QUOTE_CTA.href} className={`${btnPrimary} px-5 py-2 text-step--1`}>
-            {QUOTE_CTA.label}
+          <Link href={quote.href} className={`${btnPrimary} press whitespace-nowrap px-5 py-2.5 text-step--1`}>
+            {quote.label}
           </Link>
         </div>
-        <MobileMenu />
+        <MobileMenu items={entries} locale={locale} quote={quote} />
       </div>
-      <div aria-hidden="true" className="strip-spectrum" />
     </header>
   )
 }

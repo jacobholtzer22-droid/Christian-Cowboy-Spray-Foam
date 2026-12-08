@@ -1,8 +1,10 @@
 import Link from 'next/link'
 import type { ReactNode } from 'react'
-import { config } from '@/lib/config'
+import type { Locale } from '@/lib/i18n/locale'
+import { localizedConfig } from '@/lib/i18n/localized'
+import { ui } from '@/lib/i18n/strings'
 import { getImage, hasImage } from '@/lib/images'
-import { QUOTE_CTA } from '@/lib/navigation'
+import { quoteCta } from '@/lib/navigation'
 import { darkVars } from '@/lib/theme-vars'
 import { btnPrimary } from '@/lib/ui'
 import CompareStage, { type CompareTab } from './CompareStage'
@@ -17,10 +19,13 @@ import Highlight from './Highlight'
  * keeps the dark palette on the light page: its copy, buttons and panel read
  * the tokens darkVars redefines, so none of them need a dark variant.
  */
-export default function ComparisonSection() {
-  const c = config.comparison
+export default function ComparisonSection({ locale = 'en' }: { locale?: Locale } = {}) {
+  const lc = localizedConfig(locale)
+  const c = lc.comparison
   if (!c) return null
-  const copy = config.home.comparison
+  const copy = lc.home.comparison
+  const t = ui(locale)
+  const QUOTE_CTA = quoteCta(locale)
 
   const heading: ReactNode = (
     <>
@@ -35,14 +40,14 @@ export default function ComparisonSection() {
     </>
   )
 
-  const tabs: CompareTab[] = c.tabs.map((t) => {
-    const img = t.image && hasImage(t.image) ? getImage(t.image) : null
+  const tabs: CompareTab[] = c.tabs.map((tab) => {
+    const img = tab.image && hasImage(tab.image) ? getImage(tab.image, locale) : null
     return {
-      key: t.key,
-      name: t.name,
-      description: t.description,
-      body: t.body,
-      bestFor: [...t.bestFor],
+      key: tab.key,
+      name: tab.name,
+      description: tab.description,
+      body: tab.body,
+      bestFor: [...tab.bestFor],
       image: img ? { src: img.src, srcSet: img.srcSet, width: img.width, height: img.height, alt: img.alt } : null,
     }
   })
@@ -50,7 +55,12 @@ export default function ComparisonSection() {
   return (
     <section aria-labelledby="comparison-heading" style={darkVars} className="relative bg-bg text-ink-soft">
       <div aria-hidden="true" className="strip-spectrum absolute inset-x-0 top-0 z-30" />
-      <CompareStage tabs={tabs} defaultTab={c.defaultTab} hint={copy.hint}>
+      <CompareStage
+        tabs={tabs}
+        defaultTab={c.defaultTab}
+        hint={copy.hint}
+        labels={{ bestFor: t.bestFor, showing: t.showing, types: t.insulationTypes, showingTab: t.showingTab('').trim(), loadingTab: t.loadingTab('').trim() }}
+      >
         {heading}
       </CompareStage>
     </section>

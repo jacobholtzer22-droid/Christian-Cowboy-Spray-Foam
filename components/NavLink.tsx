@@ -20,7 +20,8 @@ import { linkQuiet } from '@/lib/ui'
 export function isCurrent(pathname: string | null, href: string): boolean {
   if (!pathname) return false
   const path = pathname !== '/' && pathname.endsWith('/') ? pathname.slice(0, -1) : pathname
-  return href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`)
+  // Both home routes match exactly; /es would otherwise claim every Spanish page.
+  return href === '/' || href === '/es' ? path === href : path === href || path.startsWith(`${href}/`)
 }
 
 export default function NavLink({

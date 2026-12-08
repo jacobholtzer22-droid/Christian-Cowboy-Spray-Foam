@@ -6,6 +6,7 @@ import CoverageList from './CoverageList'
 import Credentials from './Credentials'
 import Img from './Img'
 import Phone from './Phone'
+import type { Locale } from '@/lib/i18n/locale'
 import { focusRing } from '@/lib/ui'
 import ServiceGrid from './ServiceGrid'
 
@@ -37,7 +38,9 @@ function Anchor({ href = '', children, ...rest }: ComponentPropsWithoutRef<'a'>)
   )
 }
 
-export const mdxComponents: MDXComponents = {
+/** The fixed component library for one language, so <ServiceGrid /> in a Spanish file renders Spanish. */
+export function mdxComponentsFor(locale: Locale): MDXComponents {
+  return {
   h1: H1,
   h2: (props) => <h2 className="mt-12 font-heading text-step-3 font-bold text-ink first:mt-0" {...props} />,
   h3: (props) => <h3 className="mt-8 font-heading text-step-2 font-semibold text-ink" {...props} />,
@@ -50,9 +53,10 @@ export const mdxComponents: MDXComponents = {
   hr: () => <hr className="my-10 border-line" />,
   a: Anchor,
   Phone,
-  Img,
-  ServiceGrid,
-  AreaList,
-  CoverageList,
-  Credentials,
+  Img: (props: ComponentPropsWithoutRef<typeof Img>) => <Img locale={locale} {...props} />,
+  ServiceGrid: (props: ComponentPropsWithoutRef<typeof ServiceGrid>) => <ServiceGrid locale={locale} {...props} />,
+  AreaList: (props: ComponentPropsWithoutRef<typeof AreaList>) => <AreaList locale={locale} {...props} />,
+  CoverageList: () => <CoverageList locale={locale} />,
+  Credentials: (props: ComponentPropsWithoutRef<typeof Credentials>) => <Credentials locale={locale} {...props} />,
+  }
 }

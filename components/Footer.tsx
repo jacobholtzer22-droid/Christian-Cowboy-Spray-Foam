@@ -1,8 +1,11 @@
 import Link from 'next/link'
-import { config, formatTime } from '@/lib/config'
-import { FOOTER_LINKS } from '@/lib/navigation'
-import theme from '@/theme'
+import { config } from '@/lib/config'
+import { areaPath, pagePath, servicePath, type Locale } from '@/lib/i18n/locale'
+import { dayName, localizedConfig, timeLabel } from '@/lib/i18n/localized'
+import { ui } from '@/lib/i18n/strings'
+import { footerLinks } from '@/lib/navigation'
 import { focusable, linkAccent, linkQuiet } from '@/lib/ui'
+import { BrandImage } from './BrandMark'
 import NavLink from './NavLink'
 import { PhoneIcon } from './icons'
 import Phone from './Phone'
@@ -15,10 +18,11 @@ function handle(url: string): string {
   return `@${new URL(url).pathname.replace(/\//g, '')}`
 }
 
-export default function Footer() {
+export default function Footer({ locale }: { locale: Locale }) {
   const year = new Date().getFullYear()
   const instagram = config.profiles.instagram ?? null
-  const logo = theme.logo
+  const t = ui(locale)
+  const c = localizedConfig(locale)
 
   return (
     <footer className="relative border-t border-line bg-bg">
@@ -26,18 +30,19 @@ export default function Footer() {
       <div className="mx-auto grid max-w-page gap-10 px-4 pb-12 pt-16 md:grid-cols-2 md:pt-24 lg:grid-cols-4 lg:px-8">
         <div>
           <Link
-            href="/"
-            className={`inline-flex font-body text-step-0 font-bold uppercase tracking-[0.16em] text-ink sm:text-step-1 sm:tracking-[0.25em] ${focusable}`}
+            href={pagePath(locale, 'home')}
+            aria-label={config.displayName}
+            className={`inline-flex min-h-[44px] items-center ${focusable}`}
           >
-            {logo ? <img src={logo.src} alt={logo.alt} className="h-10 w-auto" /> : config.displayName}
+            <BrandImage size="footer" />
           </Link>
           <p className="mt-4 max-w-measure text-step--1 text-ink-soft">
-            {config.footerBlurb} {config.tagline}
+            {c.footerBlurb} {c.tagline}
           </p>
         </div>
 
         <div>
-          <h2 className={columnHeading}>Contact</h2>
+          <h2 className={columnHeading}>{t.footer.contact}</h2>
           <ul className="mt-4 space-y-3 text-step--1 text-ink-soft">
             <li className="flex items-center gap-2">
               <PhoneIcon className="h-4 w-4 text-accent-ink" />
@@ -51,30 +56,28 @@ export default function Footer() {
               </li>
             )}
             {config.hours?.map((h) => (
-              <li key={h.day}>
-                {h.day}: {formatTime(h.open)} to {formatTime(h.close)}
-              </li>
+              <li key={h.day}>{t.footer.hoursFmt(dayName(locale, h.day), timeLabel(locale, h.open), timeLabel(locale, h.close))}</li>
             ))}
           </ul>
         </div>
 
         <div>
-          <h2 className={columnHeading}>Quick Links</h2>
+          <h2 className={columnHeading}>{t.footer.quickLinks}</h2>
           {/* Every row is at least 44px tall, so the quick links are comfortable tap targets on a phone. */}
           <ul className="mt-2 text-step--1">
             <li>
-              <NavLink href="/" className={tapRow}>
-                Home
+              <NavLink href={pagePath(locale, 'home')} className={tapRow}>
+                {t.nav.home}
               </NavLink>
             </li>
-            {config.services.map((s) => (
+            {c.services.map((s) => (
               <li key={s.slug}>
-                <Link href={`/services/${s.slug}`} className={`${linkQuiet} ${tapRow}`}>
+                <Link href={servicePath(locale, s.slug)} className={`${linkQuiet} ${tapRow}`}>
                   {s.name}
                 </Link>
               </li>
             ))}
-            {FOOTER_LINKS.map((link) => (
+            {footerLinks(locale).map((link) => (
               <li key={link.href}>
                 <Link href={link.href} className={`${linkQuiet} ${tapRow}`}>
                   {link.label}
@@ -85,18 +88,18 @@ export default function Footer() {
         </div>
 
         <div>
-          <h2 className={columnHeading}>Service Areas</h2>
+          <h2 className={columnHeading}>{t.footer.areas}</h2>
           <ul className="mt-4 space-y-3 text-step--1 text-ink-soft">
             {config.serviceAreas.map((a) => (
               <li key={a.slug}>
-                <Link href={`/areas/${a.slug}`} className={linkQuiet}>
+                <Link href={areaPath(locale, a.slug)} className={linkQuiet}>
                   {a.name}
                 </Link>
               </li>
             ))}
             <li>
-              <Link href="/service-areas" className={linkAccent}>
-                View All Areas <span aria-hidden="true">&rarr;</span>
+              <Link href={pagePath(locale, 'serviceAreas')} className={linkAccent}>
+                {t.footer.viewAllAreas} <span aria-hidden="true">&rarr;</span>
               </Link>
             </li>
           </ul>
@@ -105,15 +108,13 @@ export default function Footer() {
 
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-page flex-wrap items-center justify-between gap-3 px-4 py-6 text-step--1 text-muted lg:px-8">
-          <p>
-            &copy; {year} {config.legalName}. All rights reserved.
-          </p>
+          <p>{t.footer.rights(year, config.legalName)}</p>
           <p className="flex flex-wrap gap-5">
-            <Link href="/privacy-policy" className={linkQuiet}>
-              Privacy Policy
+            <Link href={pagePath(locale, 'privacy')} className={linkQuiet}>
+              {t.footer.privacy}
             </Link>
             <a href="#" data-aa-cookie-settings hidden className={linkQuiet}>
-              Cookie settings
+              {t.footer.cookies}
             </a>
             {instagram && (
               <a href={instagram} rel="noopener" target="_blank" className={linkQuiet}>
@@ -121,7 +122,7 @@ export default function Footer() {
               </a>
             )}
             <a href="https://www.alignandacquire.com" rel="noopener" target="_blank" className={linkQuiet}>
-              Site by Align and Acquire
+              {t.footer.siteBy}
             </a>
           </p>
         </div>

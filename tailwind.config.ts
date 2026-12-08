@@ -4,7 +4,7 @@ import type { Config } from 'tailwindcss'
 // from theme.ts. Alpha modifiers (bg-surface/50) do not work with CSS-variable
 // colors; use explicit tokens instead.
 const config: Config = {
-  content: ['./app/**/*.{ts,tsx,mdx}', './components/**/*.{ts,tsx}', './content/**/*.{mdx,json}'],
+  content: ['./app/**/*.{ts,tsx,mdx}', './components/**/*.{ts,tsx}', './views/**/*.{ts,tsx}', './lib/**/*.{ts,tsx}', './content/**/*.{mdx,json}'],
   theme: {
     extend: {
       colors: {
@@ -27,7 +27,7 @@ const config: Config = {
         warm: 'var(--c-warm)',
       },
       fontFamily: {
-        heading: ['var(--font-heading)', 'Georgia', 'serif'],
+        heading: ['var(--font-heading)', 'Arial Narrow', 'ui-sans-serif', 'sans-serif'],
         body: ['var(--font-body)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
       borderRadius: {

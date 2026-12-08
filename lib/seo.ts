@@ -1,6 +1,8 @@
 import type { Metadata } from 'next'
 import { config } from './config'
 import type { Service, ServiceArea } from './config-schema'
+import { counterpart, HTML_LANG, OG_LOCALE, type Locale } from './i18n/locale'
+import { brandOgImage } from './brand'
 import { getImage, hasImage } from './images'
 
 /**
@@ -33,6 +35,8 @@ export type PageKind =
 export interface BuildMetadataArgs {
   kind: PageKind
   path: string
+  /** Language of the page. Defaults to English. */
+  locale?: Locale
   service?: Service
   area?: ServiceArea
   /** Overrides the derived title for kind 'other'. Ignored for home/service/area. */
@@ -47,8 +51,9 @@ export function canonicalUrl(path: string): string {
   return new URL(path, config.domain).toString()
 }
 
-export function buildTitle(args: Pick<BuildMetadataArgs, 'kind' | 'service' | 'area' | 'title'>): string {
+export function buildTitle(args: Pick<BuildMetadataArgs, 'kind' | 'service' | 'area' | 'title' | 'locale'>): string {
   const { displayName, primaryCity, primaryState } = config
+  if (args.locale === 'es') return buildTitleEs(args)
   switch (args.kind) {
     case 'home':
       // categoryPhrase, not primaryService.name: the homepage is the whole
@@ -87,11 +92,45 @@ export function buildTitle(args: Pick<BuildMetadataArgs, 'kind' | 'service' | 'a
   }
 }
 
+function buildTitleEs(args: Pick<BuildMetadataArgs, 'kind' | 'service' | 'area' | 'title'>): string {
+  const { displayName, primaryCity, primaryState } = config
+  switch (args.kind) {
+    case 'home':
+      return `${displayName} | Aislamiento con Espuma en ${primaryCity}, ${primaryState}`
+    case 'service':
+      if (!args.service) throw new Error('buildTitle: kind "service" needs a service')
+      return `${args.service.name} en ${primaryCity} | ${displayName}`
+    case 'area':
+      if (!args.area) throw new Error('buildTitle: kind "area" needs an area')
+      return `Aislamiento en ${args.area.name}, ${primaryState} | ${displayName}`
+    case 'services':
+      return `Servicios de Aislamiento en ${primaryCity} | ${displayName}`
+    case 'how':
+      return `Cómo Funciona el Aislamiento | ${displayName}`
+    case 'why':
+      return `Por Qué ${displayName} | Aislamiento con Espuma`
+    case 'service-areas':
+      return `Zonas de Servicio de Aislamiento | ${displayName}`
+    case 'faq':
+      return `Preguntas sobre Aislamiento | ${displayName}`
+    case 'quote':
+      return `Cotización Gratis en ${primaryCity} | ${displayName}`
+    case 'contact':
+      return `Contacte a ${displayName} en ${primaryCity}`
+    case 'privacy':
+      return `Política de Privacidad | ${displayName}`
+    case 'other':
+      if (!args.title) throw new Error('buildTitle: kind "other" needs a title')
+      return `${args.title} | ${displayName}`
+  }
+}
+
 /**
  * Default descriptions built from config. Content files can override these in
  * frontmatter; verify.ts checks the rendered length either way.
  */
-export function defaultDescription(args: Pick<BuildMetadataArgs, 'kind' | 'service' | 'area'>): string {
+export function defaultDescription(args: Pick<BuildMetadataArgs, 'kind' | 'service' | 'area' | 'locale'>): string {
+  if (args.locale === 'es') return defaultDescriptionEs(args)
   const { displayName, primaryCity, primaryState, primaryService, phoneDisplay } = config
   const services = config.services.map((s) => s.name.toLowerCase())
   const list = services.length > 1 ? `${services.slice(0, -1).join(', ')} and ${services.at(-1)}` : services[0]
@@ -122,6 +161,19 @@ export function defaultDescription(args: Pick<BuildMetadataArgs, 'kind' | 'servi
   }
 }
 
+function defaultDescriptionEs(args: Pick<BuildMetadataArgs, 'kind' | 'service' | 'area'>): string {
+  const { displayName, primaryCity, primaryState, phoneDisplay } = config
+  switch (args.kind) {
+    case 'service':
+      return `${args.service?.shortDescription ?? ''} Servimos ${primaryCity}, ${primaryState}. Llame a ${displayName} al ${phoneDisplay} para una cotización gratis.`
+    case 'area':
+      return `${displayName} ofrece aislamiento con espuma en ${args.area?.name ?? primaryCity}, ${primaryState}. Equipo local, precios claros y citas puntuales. Llame al ${phoneDisplay}.`
+    default:
+      // Every page that reaches this passes its own description from MDX frontmatter.
+      return `${displayName} instala aislamiento con espuma, soplado y en mantas en ${primaryCity}, ${primaryState} y pueblos cercanos. Llame al ${phoneDisplay} o pida una cotización gratis.`
+  }
+}
+
 export interface BuiltMetadata {
   metadata: Metadata
   renderedTitle: string
@@ -131,21 +183,35 @@ export interface BuiltMetadata {
 }
 
 export function buildMetadata(args: BuildMetadataArgs): BuiltMetadata {
+  const locale: Locale = args.locale ?? 'en'
   const rawTitle = buildTitle(args)
   const renderedTitle = renderTitle(rawTitle)
   const description = args.description ?? defaultDescription(args)
+  const other = counterpart(args.path)
+  const urls = { [locale]: canonicalUrl(args.path), [other.locale]: canonicalUrl(other.path) } as Record<Locale, string>
   const url = canonicalUrl(args.path)
 
+  // A page with its own lead image keeps it. Otherwise the share image is the
+  // branded one built from the real logo (npm run brand) when a logo exists, and
+  // the hero photo when it does not.
+  const branded = args.image ? null : brandOgImage()
   const imageName = args.image ?? config.images.hero
-  const ogImage = imageName && hasImage(imageName) ? getImage(imageName) : null
+  const photo = imageName && hasImage(imageName) ? getImage(imageName, locale) : null
+  const ogImage = branded
+    ? { src: branded.url, width: branded.width, height: branded.height, alt: branded.alt }
+    : photo
 
   const metadata: Metadata = {
     title: { absolute: renderedTitle },
     description,
-    alternates: { canonical: url },
+    alternates: {
+      canonical: url,
+      // hreflang: both languages point at each other, and x-default is English.
+      languages: { [HTML_LANG.en]: urls.en, [HTML_LANG.es]: urls.es, 'x-default': urls.en },
+    },
     openGraph: {
       type: 'website',
-      locale: 'en_US',
+      locale: OG_LOCALE[locale],
       siteName: config.displayName,
       title: renderedTitle,
       description,

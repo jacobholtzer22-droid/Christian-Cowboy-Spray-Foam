@@ -1,6 +1,7 @@
 import Link from 'next/link'
-import { config } from '@/lib/config'
-import { OFFER_CTA } from '@/lib/navigation'
+import { type Locale } from '@/lib/i18n/locale'
+import { localizedConfig } from '@/lib/i18n/localized'
+import { offerCta } from '@/lib/navigation'
 import { btnPrimary } from '@/lib/ui'
 import Section, { type SectionTone } from './Section'
 
@@ -12,12 +13,14 @@ import Section, { type SectionTone } from './Section'
 export default function PromoBand({
   tone = 'alt',
   showCta = true,
-}: { tone?: SectionTone; showCta?: boolean } = {}) {
-  const offer = config.offer
+  locale = 'en',
+}: { tone?: SectionTone; showCta?: boolean; locale?: Locale } = {}) {
+  const offer = localizedConfig(locale).offer
   if (!offer) return null
+  const cta = offerCta(locale)
   return (
     <Section tone={tone} tight labelledBy="offer-heading">
-      <div className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
+      <div data-reveal className="flex flex-col items-start justify-between gap-8 md:flex-row md:items-center">
         <div>
           <h2 id="offer-heading" className="font-heading text-section font-bold text-ink">
             {offer.headline}
@@ -28,8 +31,11 @@ export default function PromoBand({
         {/* showCta={false} on the page the button points at, so the band never
             offers a link to the page the visitor is already reading. */}
         {showCta && (
-          <Link href={OFFER_CTA.href} className={`${btnPrimary} shrink-0 px-6 py-3.5`}>
-            {OFFER_CTA.label}
+          <Link href={cta.href} className={`${btnPrimary} group shrink-0 px-6 py-3.5`}>
+            {cta.label}
+            <span aria-hidden="true" className="nudge-arrow ml-2">
+              &rarr;
+            </span>
           </Link>
         )}
       </div>

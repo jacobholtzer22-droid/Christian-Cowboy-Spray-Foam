@@ -1,4 +1,6 @@
 import manifest from '@/public/images/manifest.json'
+import { ES_ALTS } from './i18n/es-data'
+import type { Locale } from './i18n/locale'
 
 /**
  * Read side of the image pipeline. scripts/process-images.ts writes
@@ -44,7 +46,7 @@ export function listImages(): string[] {
  * Throws at build for an unknown file or a missing alt. Both are defects that
  * must stop the build rather than ship an unlabeled or broken image.
  */
-export function getImage(filename: string): ResolvedImage {
+export function getImage(filename: string, locale: Locale = 'en'): ResolvedImage {
   const entry = entries[filename]
   if (!entry) {
     throw new Error(
@@ -70,7 +72,15 @@ export function getImage(filename: string): ResolvedImage {
     srcSet: sizes.map((w) => `${file(w)} ${w}w`).join(', '),
     width: entry.width,
     height: entry.height,
-    alt: entry.alt.trim(),
+    alt: locale === 'es' ? spanishAlt(filename) : entry.alt.trim(),
     sizes: sizes.length ? sizes : [maxW],
   }
+}
+
+function spanishAlt(filename: string): string {
+  const alt = ES_ALTS[filename]
+  if (!alt || alt.trim().length < 15) {
+    throw new Error(`Image "${filename}" has no Spanish alt text in lib/i18n/es-data.ts (ES_ALTS).`)
+  }
+  return alt.trim()
 }

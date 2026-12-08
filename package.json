@@ -5,14 +5,15 @@
   "description": "Align & Acquire client site template. Facts live in site.config.ts, prose in content/, and scripts/verify.ts gates every build.",
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/postbuild-404.mjs",
     "start": "npx serve out",
     "images": "tsx scripts/process-images.ts",
-    "verify": "next build && tsx scripts/verify.ts",
+    "verify": "next build && node scripts/postbuild-404.mjs && tsx scripts/verify.ts",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test scripts/*.test.ts",
     "contrast": "tsx scripts/contrast-check.ts",
-    "seal-contact-form": "tsx scripts/seal-contact-form.ts"
+    "seal-contact-form": "tsx scripts/seal-contact-form.ts",
+    "brand": "tsx scripts/brand-assets.ts"
   },
   "dependencies": {
     "next": "14.2.35",

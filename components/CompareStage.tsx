@@ -3,6 +3,15 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import ComparePanel from './ComparePanel'
 
+export interface CompareLabels {
+  bestFor: string
+  showing: string
+  types: string
+  /** Spoken prefix: 'Showing' / 'Mostrando'. The tab name follows. */
+  showingTab: string
+  loadingTab: string
+}
+
 export interface CompareTab {
   key: string
   name: string
@@ -33,11 +42,13 @@ export default function CompareStage({
   tabs,
   defaultTab,
   hint,
+  labels,
   children,
 }: {
   tabs: CompareTab[]
   defaultTab: string
   hint?: string | null
+  labels: CompareLabels
   children: ReactNode
 }) {
   const [selected, setSelected] = useState(defaultTab)
@@ -71,10 +82,10 @@ export default function CompareStage({
     const ready = !target?.image || settled.has(selected)
     if (selected !== shown && ready) {
       setShown(selected)
-      setAnnouncement(`Showing ${nameOf(selected)}`)
+      setAnnouncement(`${labels.showingTab} ${nameOf(selected)}`)
     }
-    if (selected !== shown && !ready) setAnnouncement(`Loading ${nameOf(selected)}`)
-    // nameOf only reads tabs, which is already a dependency.
+    if (selected !== shown && !ready) setAnnouncement(`${labels.loadingTab} ${nameOf(selected)}`)
+    // nameOf and labels only read tabs and constants.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selected, shown, settled, tabs])
 
@@ -91,7 +102,7 @@ export default function CompareStage({
         {children}
         <div className="mt-6 max-w-measure">
           <p className="text-step-1 text-ink-soft">{current.body}</p>
-          <p className="mt-5 text-step--1 font-semibold uppercase tracking-[0.16em] text-muted">Best for</p>
+          <p className="mt-5 text-step--1 font-semibold uppercase tracking-[0.16em] text-muted">{labels.bestFor}</p>
           <ul className="mt-2 flex flex-wrap gap-x-5 gap-y-2 text-step-0 text-ink-soft">
             {current.bestFor.map((item) => (
               <li key={item} className="flex items-center gap-2">
@@ -150,6 +161,8 @@ export default function CompareStage({
         selected={selected}
         onSelect={select}
         hint={hint}
+        showingLabel={labels.showing}
+        groupLabel={labels.types}
         className="relative z-20 px-4 py-6 lg:absolute lg:right-[6%] lg:top-1/2 lg:w-[17rem] lg:-translate-y-1/2 lg:rounded-panel lg:border lg:border-line lg:bg-surface lg:px-4 lg:py-5 lg:shadow-site"
       />
 

@@ -19,6 +19,8 @@ export default function ComparePanel({
   selected,
   onSelect,
   hint,
+  showingLabel,
+  groupLabel,
   className = '',
 }: {
   tabs: PanelTab[]
@@ -27,6 +29,8 @@ export default function ComparePanel({
   selected: string
   onSelect: (key: string) => void
   hint?: string | null
+  showingLabel: string
+  groupLabel: string
   className?: string
 }) {
   const [focusKey, setFocusKey] = useState(selected)
@@ -52,13 +56,13 @@ export default function ComparePanel({
       <div className="flex items-center gap-3 border-b border-line pb-3">
         <span aria-hidden="true" className="h-8 w-8 shrink-0 rounded-site border border-line bg-accent" />
         <div>
-          <p className="text-step--1 text-muted">Showing</p>
+          <p className="text-step--1 text-muted">{showingLabel}</p>
           <p className="font-heading text-step-0 font-semibold text-ink">{current.name}</p>
         </div>
       </div>
       <div
         role="group"
-        aria-label="Insulation types"
+        aria-label={groupLabel}
         onKeyDown={onKeyDown}
         className="mt-3 grid grid-cols-1 gap-2"
       >

@@ -24,8 +24,8 @@
 
 export type ScrimStop = readonly [position: number, alpha: number]
 
-/** The scrim color, as the deep espresso the dark palette uses. */
-export const HERO_SCRIM_RGB = [26, 19, 14] as const
+/** The scrim color, as the deep navy the dark palette uses. */
+export const HERO_SCRIM_RGB = [12, 27, 51] as const
 
 /**
  * The hero copy is vertically centered, so the scrim is already strong by the

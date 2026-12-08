@@ -57,3 +57,11 @@ how you actually run a job:
 - Anything about the crew: how many people, how long they have worked with you. Nothing is claimed.
 - Any specific result, saving or bill reduction for a real customer. The site only says foam "can" cut bills.
 - Whether you offer any kind of financing or payment terms.
+
+## Added for the 2026-12-07 revamp
+
+- Send the logo file (PNG or SVG). Logo file not found, slots are wired.
+- Send photos of popcorn ceiling work. None exist yet.
+- Confirm: popcorn ceilings in older homes may contain asbestos and you test or refer first; "free inspection and estimate"; "lifetime warranty on spray foam" (also in Spanish).
+- Have a native Texas Spanish speaker read /es, especially "techo de palomitas".
+- The cookie banner is English only (comes from the tracking script).

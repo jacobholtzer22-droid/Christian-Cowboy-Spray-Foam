@@ -24,3 +24,12 @@ export const linkAccent = `rounded-site text-accent-ink transition-colors hover:
 
 /** Anything focusable that is not a button or a text link: swatches, summaries, cards. */
 export const focusable = `rounded-site ${focusRing}`
+
+/**
+ * The `inert` attribute, which React 18's types do not know. A closed menu panel
+ * is inert so its links are out of the tab order and hidden from assistive tech
+ * while it is closed. Spread the result onto the element.
+ */
+export function inertProps(isInert: boolean): Record<string, string> {
+  return isInert ? { inert: '' } : {}
+}
