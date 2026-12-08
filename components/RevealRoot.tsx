@@ -19,9 +19,12 @@ export default function RevealRoot() {
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    if (typeof IntersectionObserver === 'undefined') return
-
     const targets = Array.from(document.querySelectorAll<HTMLElement>('[data-reveal]'))
+    // No observer support: nothing is ever hidden, so nothing can stay hidden.
+    if (typeof IntersectionObserver === 'undefined') {
+      for (const el of targets) el.classList.remove('reveal-hidden')
+      return
+    }
     const io = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -37,7 +40,34 @@ export default function RevealRoot() {
       el.classList.add('reveal-hidden')
       io.observe(el)
     }
-    return () => io.disconnect()
+
+    // Safety net: if the observer never fires for an element (jump to an anchor,
+    // very fast scroll), reveal everything still hidden at or above the viewport bottom.
+    const revealStragglers = () => {
+      for (const el of targets) {
+        if (!el.classList.contains('reveal-hidden')) continue
+        if (el.getBoundingClientRect().top <= window.innerHeight) {
+          el.classList.remove('reveal-hidden')
+          io.unobserve(el)
+        }
+      }
+    }
+    const timer = window.setTimeout(revealStragglers, 2500)
+    window.addEventListener('hashchange', revealStragglers)
+    // Scrolling also settles after a jump, so run once more shortly after scroll stops.
+    let scrollTimer: number | undefined
+    const onScroll = () => {
+      window.clearTimeout(scrollTimer)
+      scrollTimer = window.setTimeout(revealStragglers, 400)
+    }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      io.disconnect()
+      window.clearTimeout(timer)
+      window.clearTimeout(scrollTimer)
+      window.removeEventListener('hashchange', revealStragglers)
+      window.removeEventListener('scroll', onScroll)
+    }
   }, [pathname])
 
   return null

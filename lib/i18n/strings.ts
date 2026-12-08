@@ -129,7 +129,7 @@ const EN: UiStrings = {
     home: 'Home',
     contact: 'Contact',
   },
-  stats: { years: 'Years in business', services: 'Services', areas: 'Cities with their own page', inspection: 'Inspection and estimate', free: 'Free' },
+  stats: { years: 'Years in business', services: 'Services', areas: 'Cities served', inspection: 'Inspection and estimate', free: 'Free' },
   crumbs: { home: 'Home', services: 'Services', how: 'How It Works', why: 'Why Cowboy Spray Foam', areas: 'Service Areas', faq: 'FAQ', quote: 'Get a Free Estimate', contact: 'Contact', privacy: 'Privacy Policy' },
   quickLinksQuote: 'Request a Free Insulation Estimate',
 }
@@ -196,7 +196,7 @@ const ES: UiStrings = {
     home: 'Inicio',
     contact: 'Contacto',
   },
-  stats: { years: 'Años de experiencia', services: 'Servicios', areas: 'Ciudades con su propia página', inspection: 'Inspección y cotización', free: 'Gratis' },
+  stats: { years: 'Años de experiencia', services: 'Servicios', areas: 'Ciudades que atendemos', inspection: 'Inspección y cotización', free: 'Gratis' },
   crumbs: { home: 'Inicio', services: 'Servicios', how: 'Cómo Funciona', why: 'Por Qué Cowboy Spray Foam', areas: 'Zonas de Servicio', faq: 'Preguntas', quote: 'Cotización Gratis', contact: 'Contacto', privacy: 'Política de Privacidad' },
   quickLinksQuote: 'Pida una Cotización Gratis de Aislamiento',
 }
